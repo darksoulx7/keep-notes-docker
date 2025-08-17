@@ -1,0 +1,56 @@
+# Keep Notes Frontend - Fly.io Configuration
+
+app = "keep-notes-frontend"
+primary_region = "sjc"  # Change to your preferred region (sjc=San Jose, iad=Washington DC, lhr=London)
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  NODE_ENV = "production"
+
+[http_service]
+  internal_port = 80
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+  processes = ["app"]
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/"
+
+[machine]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[[machines]]
+  memory = "512mb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[deploy]
+  release_command = "echo 'Frontend deployment starting...'"
+
+# Static file serving optimization
+[[statics]]
+  guest_path = "/usr/share/nginx/html"
+  url_prefix = "/"
+
+# Handle client-side routing for React
+[[http_service.concurrency]]
+  type = "connections"
+  hard_limit = 25
+  soft_limit = 20
+
+# Custom headers for better performance
+[http_service.headers]
+  "Cache-Control" = "public, max-age=31536000"
+  "X-Content-Type-Options" = "nosniff"
+  "X-Frame-Options" = "DENY"
+  "X-XSS-Protection" = "1; mode=block"

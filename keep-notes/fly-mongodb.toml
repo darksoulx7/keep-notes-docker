@@ -1,0 +1,53 @@
+# Keep Notes MongoDB Database - Fly.io Configuration
+
+app = "keep-notes-mongodb"
+primary_region = "sjc"  # Change to your preferred region
+
+[build]
+  image = "mongo:7.0"
+
+[env]
+  MONGO_INITDB_ROOT_USERNAME = "admin"
+  MONGO_INITDB_DATABASE = "admin"
+
+[http_service]
+  internal_port = 27017
+  protocol = "tcp"
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+[machine]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[[machines]]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1
+
+# Persistent volumes for MongoDB data
+[[mounts]]
+  source = "mongodb_data"
+  destination = "/data/db"
+  initial_size = "10gb"
+
+[[mounts]]
+  source = "mongodb_config"
+  destination = "/data/configdb"
+  initial_size = "1gb"
+
+# Health check for MongoDB
+[[services]]
+  internal_port = 27017
+  protocol = "tcp"
+
+  [[services.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    timeout = "5s"
+    type = "tcp"
+
+[deploy]
+  release_command = "echo 'MongoDB deployment starting...'"
